@@ -26,13 +26,13 @@ const About = () => {
 						/>
 					</div>
 
-					<div className="absolute left-0 lg:left-[70%] -bottom-0 translate-y-[110%] -translate-x-[120%] md:-translate-x-[70%] lg:-translate-x-[120%] scale-150 -z-10">
+					<div className="mt-2 md:mt-0 md:absolute md:left-0 lg:left-[70%] md:bottom-0 md:translate-y-[110%] md:-translate-x-1/2 lg:-translate-x-[115%] md:scale-150 md:-z-10">
 						<div className="relative">
-							<ArrowMagic className="md:max-h-[200px] lg:hidden" />
+							<ArrowMagic className="hidden md:block md:max-h-[200px] lg:hidden" />
 							<ArrowMagicMD className="hidden lg:block lg:scale-[60%]" />
-							<div className="absolute min-w-[100px] -bottom-8 lg:bottom-2 left-0 translate-x-[40%] md:translate-x-[20%] lg:translate-x-[85%] text-xs scale-[65%] lg:scale-[90%] -rotate-[30deg] lg:-rotate-[50deg]  font-light">
+							<div className="text-xs font-light md:absolute md:min-w-[100px] md:-bottom-8 lg:bottom-2 md:left-0 md:translate-x-[20%] lg:translate-x-[85%] md:scale-[65%] lg:scale-[90%] md:-rotate-[30deg] lg:-rotate-[50deg]">
 								Yes, I do magic
-								<br /> in my spare time.
+								<br className="hidden md:block" /> in my spare time.
 							</div>
 						</div>
 					</div>
@@ -61,11 +61,11 @@ const About = () => {
 			<Blob className="absolute top-0 left-0 -translate-x-2/3 md:-translate-x-1/2 w-3xl text-secondary/25 -z-20 blur-xl" />
 			<BlobTwo className="absolute bottom-0 right-0 translate-x-2/3 w-sm md:w-xl rotate-45 aspect-square text-tertiary/25 -z-20 blur-xl" />
 
-			<div className="absolute bottom-0 right-0 md:right-[50%] translate-y-[100%] translate-x-[30%] md:translate-x-[150%] lg:translate-x-[200%] rotate-[20deg]">
+			<div className="absolute bottom-0 right-6 md:right-10 lg:right-12 xl:right-[50%] translate-y-full xl:translate-x-[200%] rotate-[20deg]">
 				<img
 					src="sticker.png"
 					alt="Sticker Coffee"
-					className="w-[180px] md:w-[250px] lg:w-[300px]"
+					className="w-28 sm:w-[180px] md:w-[200px] lg:w-[300px]"
 				/>
 			</div>
 		</section>

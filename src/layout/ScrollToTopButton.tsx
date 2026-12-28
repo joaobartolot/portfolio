@@ -4,7 +4,7 @@ import useActiveSection from '../hooks/useActiveSection'
 import { navigateToSection } from '../hooks/useSectionNavigation'
 
 const ScrollToTopButton = () => {
-	const activeSection = useActiveSection(0.4)
+	const activeSection = useActiveSection()
 	const [position, setPosition] = useState<'top' | 'middle' | 'bottom'>('top')
 
 	const variants = {

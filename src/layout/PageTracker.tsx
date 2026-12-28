@@ -4,7 +4,7 @@ import useActiveSection from '../hooks/useActiveSection';
 import { navigateToSection } from '../hooks/useSectionNavigation';
 
 const PageTracker = () => {
-	const activeId = useActiveSection(0.5);
+	const activeId = useActiveSection();
 
 	// Get all sections dynamically
 	const sections = Array.from(

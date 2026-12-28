@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { getActiveSection } from './useActiveSection'
 
 export function navigateToSection(id: string, field?: HTMLElement | null) {
 	const section = document.getElementById(id)
@@ -32,17 +33,11 @@ export default function useSectionNavigation() {
 		const sections = document.querySelectorAll<HTMLElement>('[data-section]')
 		let scrollTimer: number
 		const updateCurrentSection = () => {
-			const middle = window.innerHeight / 2
-			for (const section of sections) {
-				const { top, bottom } = section.getBoundingClientRect()
-				if (top <= middle && bottom > middle) {
-					const hash = `#${section.id}`
-					if (!window.location.hash && section.id === 'hero') return
-					if (window.location.hash !== hash) {
-						window.history.replaceState(null, '', hash)
-					}
-					return
-				}
+			const id = getActiveSection(sections)
+			if (!id || (!window.location.hash && id === 'hero')) return
+			const hash = `#${id}`
+			if (window.location.hash !== hash) {
+				window.history.replaceState(null, '', hash)
 			}
 		}
 

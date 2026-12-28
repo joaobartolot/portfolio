@@ -18,7 +18,7 @@ const projects = [
 		name: 'ERICK SKORM PORTFOLIO',
 		image: 'erick-skorm.png',
 		techStack: ['React', 'TailwindCSS'],
-		link: 'https://erickskorm.art',
+		link: 'https://erick-skorm.vercel.app/',
 	},
 ]
 

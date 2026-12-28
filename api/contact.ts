@@ -96,14 +96,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 	const htmlContent = getContactEmailTemplate(name, surname, email, message);
 
 	try {
-		const data = await resendClient.emails.send({
+		const result = await resendClient.emails.send({
 			from: RESEND_FROM_EMAIL ?? '',
 			to: RESEND_TO_EMAIL ?? '',
 			subject: 'New Contact Message',
 			html: htmlContent,
 		});
 
-		return res.status(200).json({ success: true, data });
+		if (result.error || !result.data?.id) {
+			return res.status(502).json({ error: 'Failed to send email' });
+		}
+
+		return res.status(200).json({ success: true, data: result });
 	} catch (error) {
 		console.error('Error sending email:', error);
 		return res.status(500).json({ error: 'Failed to send email' });

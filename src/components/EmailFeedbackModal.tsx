@@ -94,14 +94,14 @@ const EmailFeedbackModal: React.FC<EmailFeedbackModalProps> = ({
 						<p className="py-2">
 							{isSuccess
 								? 'Your message is on its way.'
-								: 'Something went wrong.'}
+								: 'I couldn’t send your message.'}
 						</p>
 
 						{isSuccess ? (
 							<span className="text-secondary">Thank you!</span>
 						) : (
 							<p>
-								Try again or contact us at
+								Please try again or email me at
 								<br />
 								<a
 									href="mailto:jvcbartolot@gmail.com"
@@ -109,6 +109,7 @@ const EmailFeedbackModal: React.FC<EmailFeedbackModalProps> = ({
 								>
 									jvcbartolot@gmail.com
 								</a>
+								.
 							</p>
 						)}
 					</div>

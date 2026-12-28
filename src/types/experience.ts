@@ -1,5 +1,5 @@
 export interface Experience {
-	year: string
+	period: string
 	company: string
 	location: string
 	role: string

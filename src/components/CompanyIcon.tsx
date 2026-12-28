@@ -4,13 +4,11 @@ import useMedia from '../hooks/useMedia'
 
 interface CompanyIconProps {
 	icon: string
-	year: string
 	isAnimated: boolean
 }
 
 const CompanyIcon: React.FC<CompanyIconProps> = ({
 	icon,
-	year,
 	isAnimated,
 }) => {
 	const { md } = useMedia()
@@ -29,13 +27,8 @@ const CompanyIcon: React.FC<CompanyIconProps> = ({
 		visible: { x: 0, y: 0, opacity: 1 },
 	}
 
-	const yearVariant = {
-		hidden: md ? { y: 20, x: 0, opacity: 0 } : { y: 0, x: -20, opacity: 0 },
-		visible: { y: 0, x: 0, opacity: 1 },
-	}
-
 	return (
-		<motion.div className="relative my-10 md:mx-10 md:my-0 md:pt-14">
+		<motion.div className="relative my-10 md:mx-8 md:my-0 md:pt-14">
 			<motion.div
 				variants={stickVariant}
 				initial="hidden"
@@ -81,21 +74,6 @@ const CompanyIcon: React.FC<CompanyIconProps> = ({
 					'md:left-0 md:-translate-x-[40%] md:-translate-y-[50%]'
 				)}
 			/>
-			<motion.div
-				variants={yearVariant}
-				initial="hidden"
-				animate={isAnimated ? 'visible' : 'hidden'}
-				transition={{
-					delay: 0.5,
-					duration: 0.2,
-				}}
-				className={twJoin(
-					'absolute -left-5 -translate-x-[100%] -translate-y-1/2 text-xs',
-					'md:left-0 md:-translate-x-1/2 md:translate-y-[70%]'
-				)}
-			>
-				{year}
-			</motion.div>
 		</motion.div>
 	)
 }

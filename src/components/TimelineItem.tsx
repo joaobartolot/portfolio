@@ -27,12 +27,10 @@ const TimelineItem: React.FC<TimelineItemProps> = ({ experience }) => {
 	return (
 		<div
 			ref={sectionRef}
-			className="flex flex-col md:flex-row md:min-h-[165px]"
-			key={experience.year}
+			className="flex flex-col md:flex-1 md:flex-row md:min-h-[165px]"
 		>
 			<CompanyIcon
 				icon={experience.icon}
-				year={experience.year}
 				isAnimated={isInView}
 			/>
 			<motion.div
@@ -45,7 +43,8 @@ const TimelineItem: React.FC<TimelineItemProps> = ({ experience }) => {
 				<h3 className="font-bold">
 					{experience.role} at {experience.company}
 				</h3>
-				<div className="font-light mb-2.5">{experience.location}</div>
+				<div className="font-light">{experience.location}</div>
+				<div className="mb-2.5 text-xs">{experience.period}</div>
 				<div className="max-w-prose md:max-w-[250px] text-xs">
 					{experience.description}
 				</div>

@@ -4,6 +4,7 @@ import { twMerge } from 'tailwind-merge'
 interface FloatingInputProps {
 	label: string
 	id: string
+	maxLength: number
 	type?: 'text' | 'email' | 'password' | 'number' | 'textarea'
 	value?: string
 	onChange?: (
@@ -14,6 +15,7 @@ interface FloatingInputProps {
 const FloatingInput: React.FC<FloatingInputProps> = ({
 	label,
 	id,
+	maxLength,
 	type = 'text',
 	value = '',
 	onChange,
@@ -38,6 +40,8 @@ const FloatingInput: React.FC<FloatingInputProps> = ({
 			{isTextarea ? (
 				<textarea
 					id={id}
+					required
+					maxLength={maxLength}
 					className="focus:border-secondary peer block w-full resize-none appearance-none rounded-lg border border-white bg-transparent px-4 pt-4 pb-2.5 text-base text-white focus:ring-0 focus:outline-none"
 					placeholder=" "
 					value={value}
@@ -50,6 +54,10 @@ const FloatingInput: React.FC<FloatingInputProps> = ({
 				<input
 					type={type}
 					id={id}
+					required
+					maxLength={maxLength}
+					pattern={type === 'email' ? '[^@]+@[^@]+[.][^@]+' : undefined}
+					title={type === 'email' ? 'Use an address like name@example.com.' : undefined}
 					className="focus:border-secondary peer block w-full appearance-none rounded-lg border border-white bg-transparent px-4 pt-4 pb-2.5 text-base text-white focus:ring-0 focus:outline-none"
 					placeholder=" "
 					value={value}

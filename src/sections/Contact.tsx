@@ -30,9 +30,13 @@ const Contact = () => {
 	const handleChange = (
 		e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
 	) => {
+		const { id, value } = e.currentTarget
+		e.currentTarget.setCustomValidity(
+			value && !value.trim() ? 'Please enter more than whitespace.' : ''
+		)
 		setForm({
 			...form,
-			[e.target.id]: e.target.value,
+			[id]: value,
 		})
 	}
 
@@ -140,18 +144,21 @@ const Contact = () => {
 					<FloatingInput
 						label="Name"
 						id="name"
+						maxLength={100}
 						value={form.name}
 						onChange={handleChange}
 					/>
 					<FloatingInput
 						label="Surname"
 						id="surname"
+						maxLength={100}
 						value={form.surname}
 						onChange={handleChange}
 					/>
 					<FloatingInput
 						label="Email"
 						id="email"
+						maxLength={254}
 						type="email"
 						value={form.email}
 						onChange={handleChange}
@@ -159,6 +166,7 @@ const Contact = () => {
 					<FloatingInput
 						label="Message"
 						id="message"
+						maxLength={5000}
 						type="textarea"
 						value={form.message}
 						onChange={handleChange}

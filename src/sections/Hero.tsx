@@ -6,19 +6,31 @@ import HeroTextEffect from '../components/HeroTextEffect'
 import ScrollIndicator from '../components/ScrollIndicator'
 import useMedia from '../hooks/useMedia'
 
+function supportsWebGL() {
+	try {
+		const context = document.createElement('canvas').getContext('webgl2')
+		if (!context || context.isContextLost()) return false
+
+		context.getExtension('WEBGL_lose_context')?.loseContext()
+		return true
+	} catch {
+		return false
+	}
+}
+
 const Hero = () => {
 	const { md } = useMedia()
 	const [playing, setPlaying] = useState(false)
+	const [gameAvailable, setGameAvailable] = useState(false)
 	const [gameOver, setGameOver] = useState(false)
 	const [score, setScore] = useState(0)
 
 	const handleStart = () => {
-		setPlaying(true)
-		setGameOver(false)
-		setScore(0)
-	}
+		if (!supportsWebGL()) {
+			setGameAvailable(false)
+			return
+		}
 
-	const handleRetry = () => {
 		setPlaying(true)
 		setGameOver(false)
 		setScore(0)
@@ -35,6 +47,7 @@ const Hero = () => {
 	}
 
 	useEffect(() => {
+		setGameAvailable(md && supportsWebGL())
 		if (!md) setPlaying(false)
 	}, [md])
 
@@ -45,22 +58,26 @@ const Hero = () => {
 			data-section
 		>
 			<div className="flex w-[80%] flex-col items-center justify-between md:flex-row md:space-y-0">
-				<div className="font-display flex w-full justify-center text-start text-5xl md:m-0 md:w-1/2 md:text-5xl lg:text-7xl">
+				<div
+					className={`font-display flex w-full justify-center text-start text-5xl lg:text-7xl ${gameAvailable ? 'md:w-1/2' : ''}`}
+				>
 					<div className="h-[192px] w-[289px] lg:h-[288px] lg:w-[433px]">
 						<HeroTextEffect />
 					</div>
 				</div>
-				<div className="hidden aspect-square w-64 touch-auto overflow-visible md:ml-4 md:block md:w-1/2 md:pb-12">
-					{playing || (
-						<GameInstructions
-							gameOver={gameOver}
-							score={score}
-							handleRetry={handleRetry}
-							handleHowTo={() => setGameOver(false)}
-							handleStart={handleStart}
-						/>
-					)}
-				</div>
+				{gameAvailable && (
+					<div className="hidden aspect-square w-64 touch-auto overflow-visible md:ml-4 md:block md:w-1/2 md:pb-12">
+						{!playing && (
+							<GameInstructions
+								gameOver={gameOver}
+								score={score}
+								handleRetry={handleStart}
+								handleHowTo={() => setGameOver(false)}
+								handleStart={handleStart}
+							/>
+						)}
+					</div>
+				)}
 			</div>
 			{!playing || (
 				<div className="absolute inset-0 z-[-1] h-screen w-screen">

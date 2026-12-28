@@ -18,11 +18,11 @@ const Experience = () => {
 			<div className="flex flex-col justify-center items-center my-12 md:my-24 space-y-16 overflow-hidden">
 				<div className="flex flex-col md:flex-row justify-center items-center md:space-x-8 text-start">
 					<div className="flex flex-col-reverse justify-center items-center md:flex-col">
-						<div className="py-4 md:p-0 text-2xl md:text-3xl text-center md:text-start font-bold w-fit">
+						<h3 className="py-4 md:p-0 text-2xl md:text-3xl text-center md:text-start font-bold w-fit">
 							ACADEMIC
 							<br />
 							BACKGROUND
-						</div>
+						</h3>
 						<div className="max-h-24 md:max-h-12 w-full max-w-[70%] md:max-w-[211px] rounded-2xl overflow-hidden">
 							<img
 								src="experience.webp"

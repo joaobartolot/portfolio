@@ -76,9 +76,14 @@ const Hero = () => {
 				<div
 					className={`font-display flex w-full justify-center text-start text-5xl lg:text-7xl ${gameAvailable ? 'md:w-1/2' : ''}`}
 				>
-					<div className="h-[192px] w-[289px] lg:h-[288px] lg:w-[433px]">
-						<HeroTextEffect />
-					</div>
+					<h1 className="h-[192px] w-[289px] lg:h-[288px] lg:w-[433px]">
+						<span className="sr-only">
+							João Bartolot, full-stack developer
+						</span>
+						<span aria-hidden="true">
+							<HeroTextEffect />
+						</span>
+					</h1>
 				</div>
 				{gameAvailable && (
 					<div className="hidden aspect-square w-64 touch-auto overflow-visible md:ml-4 md:block md:w-1/2 md:pb-12">

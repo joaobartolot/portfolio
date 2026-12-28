@@ -42,9 +42,9 @@ const TimelineItem: React.FC<TimelineItemProps> = ({ experience }) => {
 				transition={{ delay: 0.4, duration: 0.3 }}
 				className="px-4 text-start text-sm md:pb-4"
 			>
-				<div className="font-bold">
+				<h3 className="font-bold">
 					{experience.role} at {experience.company}
-				</div>
+				</h3>
 				<div className="font-light mb-2.5">{experience.location}</div>
 				<div className="max-w-prose md:max-w-[250px] text-xs">
 					{experience.description}

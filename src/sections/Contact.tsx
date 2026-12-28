@@ -66,9 +66,9 @@ const Contact = () => {
 		>
 			<div>
 				<div className="border-secondary relative flex flex-col items-center space-y-4 border-none pb-6 text-center md:items-start md:border-b md:text-start">
-					<div className="font-display text-2xl md:text-3xl">
+					<h2 className="font-display text-2xl md:text-3xl">
 						Let’s Build Something Together!
-					</div>
+					</h2>
 					<div className="w-3xs font-light md:w-xl md:text-lg">
 						Feel free to reach out through any of the platforms
 						below. I’m excited to hear from you!
@@ -111,9 +111,9 @@ const Contact = () => {
 			</div>
 
 			<div className="mt-24 w-full max-w-2xl px-6 md:p-0">
-				<div className="text-center text-2xl font-semibold md:text-3xl">
+				<h3 className="text-center text-2xl font-semibold md:text-3xl">
 					CAN I CONTACT YOU?
-				</div>
+				</h3>
 				<form
 					className="mt-10 w-full max-w-2xl space-y-8"
 					onSubmit={handleSubmit}

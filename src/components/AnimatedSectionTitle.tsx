@@ -11,7 +11,7 @@ const AnimatedSectionTitle: React.FC<AnimatedSectionTitleProps> = ({
 	word,
 	className = '',
 }) => {
-	const ref = useRef<HTMLDivElement>(null);
+	const ref = useRef<HTMLHeadingElement>(null);
 	const [isVisible, setIsVisible] = useState(false);
 
 	useEffect(() => {
@@ -29,21 +29,28 @@ const AnimatedSectionTitle: React.FC<AnimatedSectionTitleProps> = ({
 	}, []);
 
 	return (
-		<div ref={ref} className={twMerge('text-4xl font-bold', className)}>
+		<h2
+			ref={ref}
+			className={twMerge('min-h-[1lh] text-4xl font-bold', className)}
+		>
+			<span className="sr-only">{word}</span>
 			{isVisible && (
-				<Typewriter
-					options={{
-						autoStart: true,
-						loop: false,
-						delay: 75,
-						cursor: '_',
-					}}
-					onInit={typewriter => {
-						typewriter.typeString(word).start();
-					}}
-				/>
+				<span aria-hidden="true">
+					<Typewriter
+						component="span"
+						options={{
+							autoStart: true,
+							loop: false,
+							delay: 75,
+							cursor: '_',
+						}}
+						onInit={typewriter => {
+							typewriter.typeString(word).start();
+						}}
+					/>
+				</span>
 			)}
-		</div>
+		</h2>
 	);
 };
 

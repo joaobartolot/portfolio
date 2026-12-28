@@ -3,6 +3,7 @@ import Typewriter from 'typewriter-effect';
 const HeroTextEffect = () => {
 	return (
 		<Typewriter
+			component="span"
 			options={{
 				autoStart: true,
 				loop: false,

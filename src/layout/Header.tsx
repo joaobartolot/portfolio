@@ -125,15 +125,21 @@ const Header = () => {
 			)}
 		>
 			<div className="relative flex w-full items-center justify-between">
-				<div
-					onClick={() => window.scrollTo(0, 0)}
+				<button
+					type="button"
+					aria-label="Bartolot home"
+					onClick={() => {
+						setIsOpen(false);
+						window.scrollTo(0, 0);
+					}}
 					className={twJoin(
-						'absolute inset-0 z-40 flex h-full w-full items-center justify-center cursor-pointer',
-						'md:static md:w-fit'
+						'absolute left-1/2 z-40 -translate-x-1/2 cursor-pointer',
+						'rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white',
+						'md:static md:translate-x-0'
 					)}
 				>
-					<img src="logo.svg" alt="Logo" className="w-36" />
-				</div>
+					<img src="logo.svg" alt="" className="w-36" />
+				</button>
 				<button
 					ref={menuButton}
 					type="button"

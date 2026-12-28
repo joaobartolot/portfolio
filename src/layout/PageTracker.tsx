@@ -43,29 +43,32 @@ const PageTracker = () => {
 	};
 
 	return (
-		<div className="hidden fixed top-1/2 right-4 -translate-y-1/2 md:flex flex-col gap-4 z-30">
+		<nav
+			aria-label="Page sections"
+			className="hidden fixed top-1/2 right-4 -translate-y-1/2 md:flex flex-col gap-4 z-30"
+		>
 			{sections.map(id => (
-				<div
+				<button
 					key={id}
-					className="relative cursor-pointer"
+					type="button"
+					aria-label={id === 'hero' ? 'Home' : id}
+					aria-current={activeId === id ? 'location' : undefined}
+					className={twJoin(
+						'relative h-4 w-4 cursor-pointer rounded-full border-3 transition-all',
+						'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white',
+						activeId === id ? 'border-white' : 'border-gray-500'
+					)}
 					onClick={() => handleClick(id)}
 				>
-					<div
-						className={twJoin(
-							'w-4 h-4 rounded-full border-3 transition-all',
-							activeId === id ? 'border-white' : 'border-gray-500'
-						)}
-					>
-						<motion.div
-							className="absolute inset-0 bg-white rounded-full"
-							initial={{ scale: 0 }}
-							animate={{ scale: activeId === id ? 1 : 0 }}
-							transition={{ duration: 0.3 }}
-						/>
-					</div>
-				</div>
+					<motion.span
+						className="absolute inset-0 bg-white rounded-full"
+						initial={{ scale: 0 }}
+						animate={{ scale: activeId === id ? 1 : 0 }}
+						transition={{ duration: 0.3 }}
+					/>
+				</button>
 			))}
-		</div>
+		</nav>
 	);
 };
 

@@ -84,6 +84,11 @@ html {
 	scroll-behavior: smooth;
 }
 
+/* Keep image descriptions accessible without flashing them during loading. */
+img {
+	color: transparent;
+}
+
 a:hover {
 	color: var(--color-tertiary);
 }

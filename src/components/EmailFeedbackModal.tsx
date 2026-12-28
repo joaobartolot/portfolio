@@ -70,12 +70,13 @@ const EmailFeedbackModal: React.FC<EmailFeedbackModalProps> = ({
 					onAnimationComplete={handleAnimationComplete}
 				>
 					<button
+						aria-label="Close message"
 						onClick={handleClose}
 						className="absolute top-5 right-5 z-50 font-black text-2xl cursor-pointer"
 					>
 						<img
 							src="/multiply.png"
-							alt="Multiply icon"
+							alt=""
 							className="w-5"
 						/>
 					</button>

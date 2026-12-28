@@ -60,7 +60,7 @@ const CompanyIcon: React.FC<CompanyIconProps> = ({
 				<div className="bg-secondary overflow-hidden rounded-full">
 					<img
 						src={icon}
-						alt="company"
+						alt=""
 						className="aspect-square w-12 min-w-12 -rotate-45"
 					/>
 				</div>

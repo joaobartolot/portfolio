@@ -75,8 +75,14 @@ const Contact = () => {
 					</div>
 					<div className="absolute right-0 bottom-0 translate-y-[40%] px-2 md:translate-x-[100%] md:translate-y-[50%] md:p-0">
 						<div className="relative">
-							<ArrowMeet className="lg:hidden" />
-							<ArrowMeetMD className="hidden lg:block" />
+							<ArrowMeet
+								aria-hidden="true"
+								className="lg:hidden"
+							/>
+							<ArrowMeetMD
+								aria-hidden="true"
+								className="hidden lg:block"
+							/>
 							<div className="absolute right-0 w-[100px] translate-y-[20%] -rotate-[20deg] text-xs md:w-[160px] md:translate-x-[25%] md:-rotate-[30deg] lg:translate-x-[50%] lg:-rotate-45 lg:text-sm">
 								If you are nearby, let’s grab a coffee and meet
 								up!
@@ -91,18 +97,22 @@ const Contact = () => {
 						rel="noopener noreferrer"
 						className="flex flex-col items-center justify-center space-x-2 md:flex-row"
 					>
-						<EmailIcon className="text-secondary aspect-square w-8 md:mr-4" />
+						<EmailIcon
+							aria-hidden="true"
+							className="text-secondary aspect-square w-8 md:mr-4"
+						/>
 						jvcbartolot@gmail.com
 					</a>
 					<a
 						href="https://www.linkedin.com/in/joao-bartolot"
+						aria-label="João Bartolot on LinkedIn"
 						target="_blank"
 						rel="noopener noreferrer"
 						className="flex flex-col items-center justify-center space-x-2 md:flex-row"
 					>
 						<img
 							src="/linkedin.png"
-							alt="LinkedIn profile"
+							alt=""
 							className="aspect-square w-8 md:mr-4"
 						/>
 						João Bartolot
@@ -149,7 +159,7 @@ const Contact = () => {
 					</div>
 				</form>
 			</div>
-			<Blob className="absolute left-[50%] -z-10 hidden -translate-x-[50%]" />
+			<Blob aria-hidden="true" className="absolute left-[50%] -z-10 hidden -translate-x-[50%]" />
 
 			<EmailFeedbackModal
 				isOpen={isOpen}

@@ -29,6 +29,7 @@ const ScrollToTopButton = () => {
 
 	return (
 		<motion.button
+			aria-label="Back to top"
 			initial={{ opacity: 0 }}
 			variants={variants}
 			animate={position}
@@ -38,7 +39,7 @@ const ScrollToTopButton = () => {
 		>
 			<img
 				src="/arrow.png"
-				alt="Arrow icon"
+				alt=""
 				className="aspect-square w-8 rotate-180"
 			/>
 		</motion.button>

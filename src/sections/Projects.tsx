@@ -42,7 +42,7 @@ const Projects = () => {
 					<div className="flex justify-center xl:items-center border-b border-secondary md:border-none w-full px-2 pb-12 md:p-0 space-x-2 md:space-x-12 xl:space-x-24">
 						<img
 							src="iphone.png"
-							alt="Mr. Gula website"
+							alt=""
 							className="md:p-0 h-full w-full max-w-[200px] md:max-w-[250px] xl:max-w-[350px] object-cover animate-floating"
 						/>
 

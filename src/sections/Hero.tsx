@@ -108,7 +108,7 @@ const Hero = () => {
 				/>
 			)}
 			<ScrollIndicator className="absolute bottom-16 md:bottom-12" />
-			<Blob className="text-secondary/25 absolute top-0 right-0 -z-10 h-full w-full scale-150 blur-2xl md:w-[50%]" />
+			<Blob aria-hidden="true" className="text-secondary/25 absolute top-0 right-0 -z-10 h-full w-full scale-150 blur-2xl md:w-[50%]" />
 		</section>
 	)
 }

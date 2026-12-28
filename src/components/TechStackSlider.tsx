@@ -6,62 +6,62 @@ const TechStackSlider = () => {
 			<Marquee autoFill speed={30} className="w-full h-full">
 				<img
 					src="/aws.png"
-					alt="Django"
+					alt=""
 					className="w-10 aspect-square object-cover mx-4"
 				/>
 				<img
 					src="/css.png"
-					alt="Django"
+					alt=""
 					className="w-10 aspect-square object-cover mx-4"
 				/>
 				<img
 					src="/html.png"
-					alt="Django"
+					alt=""
 					className="w-10 aspect-square object-cover mx-4"
 				/>
 				<img
 					src="/js.png"
-					alt="Django"
+					alt=""
 					className="w-10 aspect-square object-cover mx-4"
 				/>
 				<img
 					src="/node.png"
-					alt="Django"
+					alt=""
 					className="w-10 aspect-square object-cover mx-4"
 				/>
 				<img
 					src="/react.png"
-					alt="Django"
+					alt=""
 					className="w-10 aspect-square object-cover mx-4"
 				/>
 				<img
 					src="/python.png"
-					alt="Django"
+					alt=""
 					className="w-10 aspect-square object-cover mx-4"
 				/>
 				<img
 					src="/django.png"
-					alt="Django"
+					alt=""
 					className="w-10 aspect-square object-cover mx-4"
 				/>
 				<img
 					src="/flask.png"
-					alt="Django"
+					alt=""
 					className="w-10 aspect-square object-cover mx-4"
 				/>
 				<img
 					src="/firebase.png"
-					alt="Django"
+					alt=""
 					className="w-10 aspect-square object-cover mx-4"
 				/>
 				<img
 					src="/git.png"
-					alt="Django"
+					alt=""
 					className="w-10 aspect-square object-cover mx-4"
 				/>
 				<img
 					src="/java.png"
-					alt="Django"
+					alt=""
 					className="w-10 aspect-square object-cover mx-4"
 				/>
 			</Marquee>

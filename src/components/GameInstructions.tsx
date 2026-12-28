@@ -34,7 +34,7 @@ const GameInstructions = ({
 							your score
 						</p>
 						<div className="flex items-center justify-center gap-2">
-							<img src="/asteroid.png" className="h-5 w-5" />
+							<img src="/asteroid.png" alt="" className="h-5 w-5" />
 							<p className="font-semibold">{score}</p>
 						</div>
 					</div>
@@ -63,36 +63,44 @@ const GameInstructions = ({
 						</p>
 					</div>
 					<div className="flex max-w-[450px] flex-col gap-2 rounded-lg border-2 border-white p-4 text-start">
-						<div className="flex gap-4">
+						<div className="grid grid-cols-[1.75rem_1fr] items-center gap-4">
 							<img
-								src="./keyboard.svg"
-								alt="Keyboard icon"
-								className="aspect-square w-7"
+								src="/keyboard.svg"
+								alt=""
+								width={28}
+								height={28}
+								className="justify-self-center"
 							/>
 							Control the ship using W (up), A (left), S (down),
 							and D (right)
 						</div>
-						<div className="flex gap-4">
+						<div className="grid grid-cols-[1.75rem_1fr] items-center gap-4">
 							<img
-								src="./space.svg"
-								alt="Keyboard icon"
-								className="aspect-square w-7"
+								src="/space.svg"
+								alt=""
+								width={29}
+								height={11}
+								className="justify-self-center"
 							/>
 							Space to shoot, Escape to pause or resume
 						</div>
-						<div className="flex gap-4">
+						<div className="grid grid-cols-[1.75rem_1fr] items-center gap-4">
 							<img
-								src="./heart.svg"
-								alt="Keyboard icon"
-								className="aspect-square w-6"
+								src="/heart.svg"
+								alt=""
+								width={18}
+								height={16}
+								className="justify-self-center"
 							/>
 							You have 3 lives.
 						</div>
-						<div className="flex gap-4">
+						<div className="grid grid-cols-[1.75rem_1fr] items-center gap-4">
 							<img
-								src="./retry.svg"
-								alt="Keyboard icon"
-								className="aspect-square w-6"
+								src="/retry.svg"
+								alt=""
+								width={18}
+								height={18}
+								className="justify-self-center"
 							/>
 							You lose if the server is hit or the ship explodes
 							all 3 times.

@@ -26,7 +26,7 @@ const Experience = () => {
 						<div className="max-h-24 md:max-h-12 w-full max-w-[70%] md:max-w-[211px] rounded-2xl overflow-hidden">
 							<img
 								src="experience.webp"
-								alt="Experience"
+								alt=""
 								className="w-full h-full object-cover"
 							/>
 						</div>
@@ -41,8 +41,8 @@ const Experience = () => {
 				</div>
 				<Timeline />
 			</div>
-			<Blob className="absolute left-1/2 -translate-x-[80%] w-xl aspect-square text-tertiary/25 blur-2xl -z-10" />
-			<BlobTwo className="absolute left-1/2 -translate-y-[40%] w-xl aspect-square text-secondary/25 blur-2xl -z-10 rotate-90" />
+			<Blob aria-hidden="true" className="absolute left-1/2 -translate-x-[80%] w-xl aspect-square text-tertiary/25 blur-2xl -z-10" />
+			<BlobTwo aria-hidden="true" className="absolute left-1/2 -translate-y-[40%] w-xl aspect-square text-secondary/25 blur-2xl -z-10 rotate-90" />
 		</section>
 	)
 }

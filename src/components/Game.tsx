@@ -390,14 +390,19 @@ const Game = ({ onScoreChange, onPlayerDeath, onExit }: GameProps) => {
 					<div className="flex items-center gap-2 border-r border-white px-4">
 						<img
 							src="/asteroid.png"
-							alt="Asteroid icon"
+							alt=""
 							className="w-6"
 						/>
-						<span>{score}</span>
+						<span>
+							<span className="sr-only">Score: </span>
+							{score}
+						</span>
 					</div>
 					<div className="flex space-x-2 px-4">
+						<span className="sr-only">Lives remaining: {lives}</span>
 						{Array.from({ length: 3 }, (_, i) => (
 							<HeartIcon
+								aria-hidden="true"
 								key={i}
 								fill={i < lives ? 'red' : 'transparent'}
 								width={24}

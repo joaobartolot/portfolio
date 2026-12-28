@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import React, { useEffect, useState } from 'react'
+import React, { useLayoutEffect, useRef, useState } from 'react'
 
 const modalVariants = {
 	hidden: {
@@ -25,20 +25,14 @@ const EmailFeedbackModal: React.FC<EmailFeedbackModalProps> = ({
 }) => {
 	const [isClosing, setIsClosing] = useState(false)
 
-	useEffect(() => {
-		if (!isOpen || isClosing) return
+	const dialogRef = useRef<HTMLDialogElement>(null)
 
-		const handleEscape = (event: KeyboardEvent) => {
-			if (event.key === 'Escape') {
-				onClose()
-			}
-		}
-
-		document.addEventListener('keydown', handleEscape)
-		return () => {
-			document.removeEventListener('keydown', handleEscape)
-		}
-	}, [isOpen, isClosing, onClose])
+	useLayoutEffect(() => {
+		const dialog = dialogRef.current
+		if (!isOpen || !dialog) return
+		dialog.showModal()
+		return () => dialog.close()
+	}, [isOpen])
 
 	const handleClose = () => {
 		setIsClosing(true)
@@ -46,6 +40,7 @@ const EmailFeedbackModal: React.FC<EmailFeedbackModalProps> = ({
 
 	const handleAnimationComplete = () => {
 		if (isClosing) {
+			dialogRef.current?.close()
 			setIsClosing(false)
 			onClose()
 		}
@@ -54,9 +49,18 @@ const EmailFeedbackModal: React.FC<EmailFeedbackModalProps> = ({
 	if (!isOpen && !isClosing) return null
 
 	return (
-		<div
-			className="fixed inset-0 bg-black/40 flex justify-center items-center z-40 px-12"
-			onClick={handleClose}
+		<dialog
+			ref={dialogRef}
+			aria-labelledby="feedback-title"
+			aria-describedby="feedback-description"
+			className="fixed inset-0 m-auto overflow-visible bg-transparent p-0 text-white backdrop:bg-black/40"
+			onCancel={event => {
+				event.preventDefault()
+				handleClose()
+			}}
+			onClick={event => {
+				if (event.target === event.currentTarget) handleClose()
+			}}
 		>
 			<div className="relative">
 				<motion.div
@@ -83,18 +87,17 @@ const EmailFeedbackModal: React.FC<EmailFeedbackModalProps> = ({
 						/>
 					</button>
 					<div
-						className="flex flex-col justify-center items-center font-bold w-xs md:w-sm aspect-[4/3] rounded-2xl shadow-lg text-center"
-						onClick={e => e.stopPropagation()}
+						className="flex flex-col justify-center items-center font-bold w-xs max-w-[90vw] md:w-sm aspect-[4/3] rounded-2xl shadow-lg text-center"
 					>
 						<img
 							src={isSuccess ? '/email-sent.png' : '/error.png'}
 							alt=""
 							className="w-10 py-4 mx-auto"
 						/>
-						<h2 className="text-4xl">
+						<h2 id="feedback-title" className="text-4xl">
 							{isSuccess ? 'Got it!' : 'Oops!'}
 						</h2>
-						<p className="py-2">
+						<p id="feedback-description" className="py-2">
 							{isSuccess
 								? 'Your message is on its way.'
 								: 'I couldn’t send your message.'}
@@ -118,7 +121,7 @@ const EmailFeedbackModal: React.FC<EmailFeedbackModalProps> = ({
 					</div>
 				</motion.div>
 			</div>
-		</div>
+		</dialog>
 	)
 }
 

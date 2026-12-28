@@ -14,6 +14,7 @@ const Contact = () => {
 	const { isOpen, openModal, closeModal } = useModal()
 	const [isSuccess, setIsSuccess] = useState(false)
 	const submitting = useRef(false)
+	const sendButton = useRef<HTMLButtonElement>(null)
 	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [form, setForm] = useState({
 		name: '',
@@ -51,6 +52,7 @@ const Contact = () => {
 		}
 
 		closeModal()
+		sendButton.current?.focus()
 	}
 
 	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -172,7 +174,7 @@ const Contact = () => {
 						onChange={handleChange}
 					/>
 					<div className="flex items-center justify-center">
-						<Button type="submit" disabled={isSubmitting}>
+						<Button ref={sendButton} type="submit" disabled={isSubmitting}>
 							{isSubmitting ? 'Sending…' : 'Send'}
 						</Button>
 					</div>

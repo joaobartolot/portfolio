@@ -7,11 +7,11 @@ import useMedia from '../hooks/useMedia'
 
 function supportsWebGL() {
 	try {
-		const context = document.createElement('canvas').getContext('webgl2')
-		if (!context || context.isContextLost()) return false
-
-		context.getExtension('WEBGL_lose_context')?.loseContext()
-		return true
+		const canvas = document.createElement('canvas')
+		canvas.width = 1
+		canvas.height = 1
+		const context = canvas.getContext('webgl2')
+		return context !== null && !context.isContextLost()
 	} catch {
 		return false
 	}

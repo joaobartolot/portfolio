@@ -26,8 +26,10 @@ const EmailFeedbackModal: React.FC<EmailFeedbackModalProps> = ({
 	const [isClosing, setIsClosing] = useState(false)
 
 	useEffect(() => {
+		if (!isOpen || isClosing) return
+
 		const handleEscape = (event: KeyboardEvent) => {
-			if (event.key === 'Escape' && !isClosing) {
+			if (event.key === 'Escape') {
 				onClose()
 			}
 		}
@@ -36,7 +38,7 @@ const EmailFeedbackModal: React.FC<EmailFeedbackModalProps> = ({
 		return () => {
 			document.removeEventListener('keydown', handleEscape)
 		}
-	}, [onClose, isClosing])
+	}, [isOpen, isClosing, onClose])
 
 	const handleClose = () => {
 		setIsClosing(true)

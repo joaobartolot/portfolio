@@ -1,6 +1,8 @@
+import type { Ref } from 'react'
 import Button from './Button'
 
 interface GameInstructionsProps {
+	startButton: Ref<HTMLButtonElement>
 	gameOver: boolean
 	score: number
 	handleRetry: () => void
@@ -9,6 +11,7 @@ interface GameInstructionsProps {
 }
 
 const GameInstructions = ({
+	startButton,
 	gameOver = false,
 	score = 0,
 	handleRetry,
@@ -75,7 +78,7 @@ const GameInstructions = ({
 								alt="Keyboard icon"
 								className="aspect-square w-7"
 							/>
-							Use space to shoot
+							Space to shoot, Escape to pause or resume
 						</div>
 						<div className="flex gap-4">
 							<img
@@ -96,7 +99,9 @@ const GameInstructions = ({
 						</div>
 					</div>
 					<div className="flex justify-center">
-						<Button onClick={handleStart}>Play Now</Button>
+						<Button ref={startButton} onClick={handleStart}>
+							Play Now
+						</Button>
 					</div>
 				</div>
 			)}

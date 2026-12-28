@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Blob from '../assets/blobs/blob1.svg?react'
 import Game from '../components/Game'
 import GameInstructions from '../components/GameInstructions'
@@ -24,6 +24,8 @@ const Hero = () => {
 	const [gameAvailable, setGameAvailable] = useState(false)
 	const [gameOver, setGameOver] = useState(false)
 	const [score, setScore] = useState(0)
+	const startButton = useRef<HTMLButtonElement>(null)
+	const restoreStartFocus = useRef(false)
 
 	const handleStart = () => {
 		if (!supportsWebGL()) {
@@ -41,6 +43,19 @@ const Hero = () => {
 		setPlaying(false)
 		setGameOver(true)
 	}
+
+	const handleExit = () => {
+		restoreStartFocus.current = true
+		setPlaying(false)
+		setGameOver(false)
+	}
+
+	useEffect(() => {
+		if (!playing && restoreStartFocus.current) {
+			startButton.current?.focus()
+			restoreStartFocus.current = false
+		}
+	}, [playing])
 
 	const handleScoreChange = (newScore: number) => {
 		setScore(newScore)
@@ -69,6 +84,7 @@ const Hero = () => {
 					<div className="hidden aspect-square w-64 touch-auto overflow-visible md:ml-4 md:block md:w-1/2 md:pb-12">
 						{!playing && (
 							<GameInstructions
+								startButton={startButton}
 								gameOver={gameOver}
 								score={score}
 								handleRetry={handleStart}
@@ -79,13 +95,12 @@ const Hero = () => {
 					</div>
 				)}
 			</div>
-			{!playing || (
-				<div className="absolute inset-0 z-[-1] h-screen w-screen">
-					<Game
-						onScoreChange={handleScoreChange}
-						onPlayerDeath={handlePlayerDeath}
-					/>
-				</div>
+			{playing && (
+				<Game
+					onExit={handleExit}
+					onScoreChange={handleScoreChange}
+					onPlayerDeath={handlePlayerDeath}
+				/>
 			)}
 			<ScrollIndicator className="absolute bottom-16 md:bottom-12" />
 			<Blob className="text-secondary/25 absolute top-0 right-0 -z-10 h-full w-full scale-150 blur-2xl md:w-[50%]" />

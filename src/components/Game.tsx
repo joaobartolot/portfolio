@@ -1,7 +1,14 @@
 import { Canvas, useFrame } from '@react-three/fiber'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+	type KeyboardEvent,
+} from 'react'
 import * as THREE from 'three'
 import HeartIcon from '../assets/icons/heart.svg?react'
+import Button from './Button'
 import Asteroid from './objects/Asteroid'
 import Bullet from './objects/Bullet'
 import Explosion from './objects/Explosion'
@@ -19,6 +26,7 @@ export type AsteroidData = {
 }
 
 type GameProps = {
+	onExit: () => void
 	onScoreChange?: (score: number) => void
 	onPlayerDeath?: () => void
 }
@@ -26,6 +34,17 @@ type GameProps = {
 const BULLET_RADIUS = 0.5 * 0.05 // half of BULLET_SIZE (0.05)
 const MIN_ASTEROIDS = 10
 const SHIP_SIZE = 0.4
+const GAME_KEYS = [
+	'arrowup',
+	'arrowdown',
+	'arrowleft',
+	'arrowright',
+	' ',
+	'w',
+	'a',
+	's',
+	'd',
+]
 
 // CollisionManager: handles bullet–asteroid collisions.
 const CollisionManager = ({
@@ -99,7 +118,41 @@ const PlayerCollisionManager = ({
 	return null
 }
 
-const Game = ({ onScoreChange, onPlayerDeath }: GameProps) => {
+const GameTimers = ({
+	onSpawn,
+	invulnerable,
+	onVulnerabilityEnd,
+}: {
+	onSpawn: () => void
+	invulnerable: boolean
+	onVulnerabilityEnd: () => void
+}) => {
+	const spawnTime = useRef(0)
+	const protectionTime = useRef(0)
+
+	useFrame((_, delta) => {
+		spawnTime.current += delta
+		if (spawnTime.current >= 1) {
+			spawnTime.current -= 1
+			onSpawn()
+		}
+
+		if (invulnerable) {
+			protectionTime.current += delta
+			if (protectionTime.current >= 1) {
+				protectionTime.current = 0
+				onVulnerabilityEnd()
+			}
+		}
+	})
+	return null
+}
+
+const Game = ({ onScoreChange, onPlayerDeath, onExit }: GameProps) => {
+	const gameRef = useRef<HTMLDivElement>(null)
+	const resumeButton = useRef<HTMLButtonElement>(null)
+	const keysPressed = useRef(new Set<string>())
+	const [paused, setPaused] = useState(false)
 	const [bullets, setBullets] = useState<BulletData[]>([])
 	const [asteroids, setAsteroids] = useState<AsteroidData[]>([])
 	const [score, setScore] = useState(0)
@@ -108,6 +161,56 @@ const Game = ({ onScoreChange, onPlayerDeath }: GameProps) => {
 	const [explosions, setExplosions] = useState<
 		{ id: string; position: [number, number, number] }[]
 	>([])
+
+	const pause = useCallback(() => {
+		keysPressed.current.clear()
+		setPaused(true)
+	}, [])
+
+	const togglePause = () => {
+		if (paused) {
+			setPaused(false)
+			gameRef.current?.focus()
+		} else {
+			pause()
+		}
+	}
+
+	useEffect(() => {
+		if (paused && gameRef.current?.contains(document.activeElement)) {
+			resumeButton.current?.focus({ preventScroll: true })
+		}
+	}, [paused])
+
+	useEffect(() => {
+		const game = gameRef.current!
+		game.focus()
+		const observer = new IntersectionObserver(([entry]) => {
+			if (!entry.isIntersecting) pause()
+		})
+		observer.observe(game)
+		window.addEventListener('blur', pause)
+		return () => {
+			observer.disconnect()
+			window.removeEventListener('blur', pause)
+		}
+	}, [pause])
+
+	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		if (event.altKey || event.ctrlKey || event.metaKey) return
+		if (event.key === 'Escape') {
+			event.preventDefault()
+			if (!event.repeat) togglePause()
+			return
+		}
+		if (paused || event.target !== event.currentTarget) return
+
+		const key = event.key.toLowerCase()
+		if (!GAME_KEYS.includes(key)) return
+
+		event.preventDefault()
+		keysPressed.current.add(key)
+	}
 
 	// Notify parent about score changes.
 	useEffect(() => {
@@ -141,26 +244,12 @@ const Game = ({ onScoreChange, onPlayerDeath }: GameProps) => {
 
 	// Difficulty: increases by one every 1000 points.
 	const difficulty = 1 + score / 1000
-	const minAsteroidsMultiplier = 1 + (2 * score) / 100
-
-	// Gradually spawn asteroids.
-	useEffect(() => {
-		const dynamicMinAsteroids = Math.floor(
-			MIN_ASTEROIDS * minAsteroidsMultiplier
-		)
-		const interval = setInterval(() => {
-			setAsteroids(prev => {
-				if (prev.length < dynamicMinAsteroids) {
-					return [
-						...prev,
-						{ id: Math.random().toString(), difficulty },
-					]
-				}
-				return prev
-			})
-		}, 1000)
-		return () => clearInterval(interval)
-	}, [difficulty, minAsteroidsMultiplier])
+	const spawnAsteroid = () => {
+		const minimum = Math.floor(MIN_ASTEROIDS * (1 + (2 * score) / 100))
+		if (asteroids.length >= minimum) return
+		const asteroid = { id: Math.random().toString(), difficulty }
+		setAsteroids(prev => [...prev, asteroid])
+	}
 
 	// Called when an asteroid is hit by a bullet.
 	const removeAsteroidFromCollision = useCallback((id: string) => {
@@ -206,17 +295,37 @@ const Game = ({ onScoreChange, onPlayerDeath }: GameProps) => {
 			})
 			// Remove the asteroid without updating score.
 			removeAsteroidFromLeaving(asteroidId)
-			setTimeout(() => {
-				setInvulnerable(false)
-			}, 1000)
 		},
 		[invulnerable, onPlayerDeath, removeAsteroidFromLeaving]
 	)
 
 	return (
-		<div className="h-full w-full">
-			<Canvas className="h-full w-full">
+		<div
+			ref={gameRef}
+			role="group"
+			aria-label="Asteroid game"
+			tabIndex={-1}
+			className="absolute inset-0"
+			onKeyDown={handleKeyDown}
+			onKeyUp={event =>
+				keysPressed.current.delete(event.key.toLowerCase())
+			}
+			onBlur={event => {
+				keysPressed.current.clear()
+				if (!event.currentTarget.contains(event.relatedTarget)) pause()
+			}}
+		>
+			<Canvas
+				className="h-full w-full"
+				frameloop={paused ? 'never' : 'always'}
+			>
+				<GameTimers
+					onSpawn={spawnAsteroid}
+					invulnerable={invulnerable}
+					onVulnerabilityEnd={() => setInvulnerable(false)}
+				/>
 				<PlayerShip
+					keysPressed={keysPressed}
 					onShoot={spawnBullet}
 					onRegisterPlayerRef={(ref: THREE.Mesh) => {
 						playerRef.current = ref
@@ -276,7 +385,7 @@ const Game = ({ onScoreChange, onPlayerDeath }: GameProps) => {
 					/>
 				))}
 			</Canvas>
-			<div className="absolute right-48 bottom-24 rounded-lg border border-white py-2 text-white">
+			<div className="absolute right-[10%] bottom-24 rounded-lg border border-white py-2 text-white">
 				<div className="flex items-center">
 					<div className="flex items-center gap-2 border-r border-white px-4">
 						<img
@@ -298,6 +407,30 @@ const Game = ({ onScoreChange, onPlayerDeath }: GameProps) => {
 					</div>
 				</div>
 			</div>
+			{paused && (
+				<div
+					role="dialog"
+					aria-labelledby="pause-title"
+					className="absolute inset-0 z-10 flex items-center justify-center bg-black/60 backdrop-blur-sm"
+				>
+					<div className="flex flex-col items-center gap-6 rounded-2xl border border-white/30 bg-primary px-10 py-8">
+						<h2 id="pause-title" className="font-display text-3xl">
+							Game paused
+						</h2>
+						<div className="flex gap-3">
+							<Button ref={resumeButton} onClick={togglePause}>
+								Resume
+							</Button>
+							<Button
+								className="border border-white/50 bg-transparent hover:bg-white/10"
+								onClick={onExit}
+							>
+								Exit
+							</Button>
+						</div>
+					</div>
+				</div>
+			)}
 		</div>
 	)
 }

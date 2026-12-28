@@ -1,5 +1,5 @@
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 
 const ROTATION_SPEED = 5.0 // radians per second
@@ -9,6 +9,7 @@ const SHIP_SIZE = 0.4 // ship size (scale factor)
 const FIRE_COOLDOWN = 0.08 // seconds between shots
 
 type PlayerShipProps = {
+	keysPressed: RefObject<Set<string>>
 	onShoot: (
 		position: [number, number, number],
 		direction: THREE.Vector3
@@ -18,6 +19,7 @@ type PlayerShipProps = {
 }
 
 const PlayerShip = ({
+	keysPressed,
 	onShoot,
 	onRegisterPlayerRef,
 	invulnerable = false,
@@ -27,43 +29,17 @@ const PlayerShip = ({
 	// We'll wrap the ship in a group so we can toggle the whole group.
 	const groupRef = useRef<THREE.Group>(null!)
 	const velocity = useRef(new THREE.Vector3(0, 0, 0))
-	const keysPressed = useRef<Set<string>>(new Set())
-	const { viewport, clock } = useThree()
+	const { viewport } = useThree()
+	const elapsedTime = useRef(0)
 	const lastShotTime = useRef(0)
 
-	useEffect(() => {
-		const handleKeyDown = (e: KeyboardEvent) => {
-			if (
-				[
-					'ArrowUp',
-					'ArrowDown',
-					'ArrowLeft',
-					'ArrowRight',
-					' ',
-				].includes(e.key)
-			) {
-				e.preventDefault()
-			}
-			keysPressed.current.add(e.key)
-		}
-		const handleKeyUp = (e: KeyboardEvent) => {
-			keysPressed.current.delete(e.key)
-		}
-		window.addEventListener('keydown', handleKeyDown)
-		window.addEventListener('keyup', handleKeyUp)
-		return () => {
-			window.removeEventListener('keydown', handleKeyDown)
-			window.removeEventListener('keyup', handleKeyUp)
-		}
-	}, [])
-
-	useFrame((state, delta) => {
+	useFrame((_, delta) => {
 		if (!shipRef.current || !groupRef.current) return
+		elapsedTime.current += delta
 
 		// Blinking effect: toggle group visibility based on a sine wave.
 		if (invulnerable) {
-			const t = clock.getElapsedTime()
-			groupRef.current.visible = Math.sin(t * 20) > 0
+			groupRef.current.visible = Math.sin(elapsedTime.current * 20) > 0
 		} else {
 			groupRef.current.visible = true
 		}
@@ -72,13 +48,13 @@ const PlayerShip = ({
 		let rotation = shipRef.current.rotation.z
 		if (
 			keysPressed.current.has('a') ||
-			keysPressed.current.has('ArrowLeft')
+			keysPressed.current.has('arrowleft')
 		) {
 			rotation += ROTATION_SPEED * delta
 		}
 		if (
 			keysPressed.current.has('d') ||
-			keysPressed.current.has('ArrowRight')
+			keysPressed.current.has('arrowright')
 		) {
 			rotation -= ROTATION_SPEED * delta
 		}
@@ -94,12 +70,12 @@ const PlayerShip = ({
 		const accelVec = forward.clone().multiplyScalar(ACCELERATION * delta)
 		if (
 			keysPressed.current.has('w') ||
-			keysPressed.current.has('ArrowUp')
+			keysPressed.current.has('arrowup')
 		) {
 			velocity.current.add(accelVec)
 		} else if (
 			keysPressed.current.has('s') ||
-			keysPressed.current.has('ArrowDown')
+			keysPressed.current.has('arrowdown')
 		) {
 			velocity.current.sub(accelVec)
 		}
@@ -129,7 +105,7 @@ const PlayerShip = ({
 		}
 
 		// Shooting.
-		const currentTime = state.clock.getElapsedTime()
+		const currentTime = elapsedTime.current
 		if (
 			keysPressed.current.has(' ') &&
 			currentTime - lastShotTime.current >= FIRE_COOLDOWN

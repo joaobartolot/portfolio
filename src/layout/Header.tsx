@@ -101,6 +101,21 @@ const Header = () => {
 			});
 		}
 	};
+
+	const handleHireMe = () => {
+		setIsOpen(false);
+		const nameField = document.querySelector<HTMLInputElement>(
+			'#contact form #name'
+		);
+		if (!nameField) {
+			scrollToElement('contact');
+			return;
+		}
+
+		nameField.focus({ preventScroll: true });
+		nameField.scrollIntoView({ behavior: 'instant', block: 'center' });
+	};
+
 	const handleAnchorClick = (
 		event: React.MouseEvent<HTMLAnchorElement>,
 		sectionId: string
@@ -172,7 +187,7 @@ const Header = () => {
 				</button>
 
 				<Button
-					onClick={() => scrollToElement('contact')}
+					onClick={handleHireMe}
 					className="z-50 px-2 py-1 text-sm md:px-8 md:py-2 md:text-base"
 				>
 					Hire me

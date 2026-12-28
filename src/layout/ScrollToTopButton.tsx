@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import useActiveSection from '../hooks/useActiveSection'
+import { navigateToSection } from '../hooks/useSectionNavigation'
 
 const ScrollToTopButton = () => {
 	const activeSection = useActiveSection(0.4)
@@ -35,7 +36,7 @@ const ScrollToTopButton = () => {
 			animate={position}
 			transition={{ duration: 0.2, ease: 'easeIn' }}
 			className="bg-blue-700 hover:bg-violet-700 fixed right-5 bottom-5 z-50 cursor-pointer rounded-2xl p-2 md:hidden"
-			onClick={() => window.scrollTo(0, 0)}
+			onClick={() => navigateToSection('hero')}
 		>
 			<img
 				src="/arrow.png"

@@ -1,4 +1,5 @@
 import './App.css';
+import useSectionNavigation from './hooks/useSectionNavigation';
 import Footer from './layout/Footer';
 import Header from './layout/Header';
 import PageTracker from './layout/PageTracker';
@@ -9,6 +10,8 @@ import Experience from './sections/Experience';
 import Hero from './sections/Hero';
 import Projects from './sections/Projects';
 function App() {
+	useSectionNavigation();
+
 	return (
 		<>
 			<Header />

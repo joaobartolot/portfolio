@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { twJoin } from 'tailwind-merge';
 import Button from '../components/Button';
+import { navigateToSection } from '../hooks/useSectionNavigation';
 
 const Header = () => {
 	const [isOpen, setIsOpen] = useState(false);
@@ -9,27 +10,24 @@ const Header = () => {
 	const headerRef = useRef<HTMLElement>(null);
 	const menuButton = useRef<HTMLButtonElement>(null);
 	const firstMenuLink = useRef<HTMLAnchorElement>(null);
-	const [offset, setOffset] = useState(60);
 	const [hideFast, setHideFast] = useState(false);
 
-	// Update offset based on screen width
+	// Close the mobile menu when switching to desktop.
 	useEffect(() => {
-		const updateOffset = () => {
+		const updateLayout = () => {
 			const md = window.matchMedia('(min-width: 768px)').matches;
 			if (md) {
 				setIsOpen(false);
 				setHideFast(false);
-				setOffset(72);
 				return;
 			}
-			setOffset(60);
 			setHideFast(true);
 		};
 
-		updateOffset(); // Set initial value
-		window.addEventListener('resize', updateOffset);
+		updateLayout();
+		window.addEventListener('resize', updateLayout);
 
-		return () => window.removeEventListener('resize', updateOffset);
+		return () => window.removeEventListener('resize', updateLayout);
 	}, []);
 
 	useEffect(() => {
@@ -87,45 +85,25 @@ const Header = () => {
 		open: { rotate: -45, y: -8, width: '100%' },
 	};
 
-	const scrollToElement = (sectionId: string) => {
-		const sectionElement = document.getElementById(sectionId);
-		if (sectionElement) {
-			const sectionPosition =
-				sectionElement.getBoundingClientRect().top +
-				window.scrollY -
-				offset;
-
-			window.scrollTo({
-				top: sectionPosition,
-				behavior: 'smooth',
-			});
-		}
-	};
-
 	const handleHireMe = () => {
 		setIsOpen(false);
 		const nameField = document.querySelector<HTMLInputElement>(
 			'#contact form #name'
 		);
-		if (!nameField) {
-			scrollToElement('contact');
-			return;
-		}
-
-		nameField.focus({ preventScroll: true });
-		nameField.scrollIntoView({ behavior: 'instant', block: 'center' });
+		navigateToSection('contact', nameField);
 	};
 
 	const handleAnchorClick = (
 		event: React.MouseEvent<HTMLAnchorElement>,
 		sectionId: string
 	) => {
-		event.preventDefault(); // Prevent default anchor link behavior
+		if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+		event.preventDefault();
 		if (isOpen) {
 			setIsOpen(false);
 			menuButton.current?.focus({ preventScroll: true });
 		}
-		scrollToElement(sectionId);
+		navigateToSection(sectionId);
 	};
 
 	return (
@@ -145,7 +123,7 @@ const Header = () => {
 					aria-label="Bartolot home"
 					onClick={() => {
 						setIsOpen(false);
-						window.scrollTo(0, 0);
+						navigateToSection('hero');
 					}}
 					className={twJoin(
 						'absolute left-1/2 z-40 -translate-x-1/2 cursor-pointer',

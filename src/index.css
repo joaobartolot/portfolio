@@ -82,6 +82,13 @@ body {
 
 html {
 	scroll-behavior: smooth;
+	scroll-padding-top: 60px;
+}
+
+@media (min-width: 768px) {
+	html {
+		scroll-padding-top: 72px;
+	}
 }
 
 /* Keep image descriptions accessible without flashing them during loading. */

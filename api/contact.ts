@@ -1,7 +1,15 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { Resend } from 'resend';
 
-// Inline email template function
+function escapeHtmlText(value: string): string {
+	return String(value)
+		.replaceAll('&', '&amp;')
+		.replaceAll('<', '&lt;')
+		.replaceAll('>', '&gt;')
+		.replaceAll('"', '&quot;')
+		.replaceAll("'", '&#39;');
+}
+
 function getContactEmailTemplate(
 	name: string,
 	surname: string,
@@ -50,11 +58,11 @@ function getContactEmailTemplate(
           <h1>New Contact Message</h1>
         </div>
         <div class="content">
-          <p><strong>Name:</strong> ${name} ${surname}</p>
-          <p><strong>Email:</strong> ${email}</p>
+          <p><strong>Name:</strong> ${escapeHtmlText(name)} ${escapeHtmlText(surname)}</p>
+          <p><strong>Email:</strong> ${escapeHtmlText(email)}</p>
           <p><strong>Message:</strong></p>
           <div class="message-box">
-            <p>${message}</p>
+            <p>${escapeHtmlText(message)}</p>
           </div>
         </div>
         <div class="footer">

@@ -31,6 +31,7 @@ const ScrollToTopButton = () => {
 	return (
 		<motion.button
 			aria-label="Back to top"
+			inert={position === 'top'}
 			initial={{ opacity: 0 }}
 			variants={variants}
 			animate={position}

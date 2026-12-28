@@ -1,6 +1,33 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { Resend } from 'resend';
 
+function isValidEmail(email: string): boolean {
+	const [local, domain, extra] = email.split('@');
+	if (extra !== undefined || !domain || local.length > 64) {
+		return false;
+	}
+
+	const labels = domain.split('.');
+	return (
+		/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+$/i.test(local) &&
+		!local.startsWith('.') &&
+		!local.endsWith('.') &&
+		!local.includes('..') &&
+		labels.length >= 2 &&
+		labels.every(label =>
+			/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label)
+		)
+	);
+}
+
+function isValidField(value: unknown, maxLength: number): value is string {
+	return (
+		typeof value === 'string' &&
+		value.length <= maxLength &&
+		value.trim().length > 0
+	);
+}
+
 function escapeHtmlText(value: string): string {
 	return String(value)
 		.replaceAll('&', '&amp;')
@@ -93,15 +120,29 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 		return res.status(405).json({ error: 'Method not allowed' });
 	}
 
-	const { name, surname, email, message } = req.body;
+	const body: unknown = req.body;
+	if (!body || typeof body !== 'object' || Array.isArray(body)) {
+		return res.status(400).json({ error: 'Invalid contact form' });
+	}
 
-	// Validate required fields
-	if (!name || !surname || !email || !message) {
-		return res.status(400).json({ error: 'Missing required fields' });
+	const { name, surname, email, message } = body as Record<string, unknown>;
+	if (
+		!isValidField(name, 100) ||
+		!isValidField(surname, 100) ||
+		!isValidField(email, 254) ||
+		!isValidEmail(email.trim()) ||
+		!isValidField(message, 5000)
+	) {
+		return res.status(400).json({ error: 'Invalid contact form' });
 	}
 
 	// Generate the HTML email content using the inline template
-	const htmlContent = getContactEmailTemplate(name, surname, email, message);
+	const htmlContent = getContactEmailTemplate(
+		name.trim(),
+		surname.trim(),
+		email.trim(),
+		message.trim()
+	);
 
 	try {
 		const result = await resendClient.emails.send({

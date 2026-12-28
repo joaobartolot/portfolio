@@ -1,43 +1,37 @@
-import { motion, useInView } from 'framer-motion'
-import { useRef } from 'react'
+import { motion, useTransform, type MotionValue } from 'framer-motion'
 import useMedia from '../hooks/useMedia'
 import { Experience } from '../types/experience'
 import CompanyIcon from './CompanyIcon'
 
 interface TimelineItemProps {
 	experience: Experience
+	progress: MotionValue<number>
+	start: number
+	end: number
 }
 
-const TimelineItem: React.FC<TimelineItemProps> = ({ experience }) => {
+const TimelineItem: React.FC<TimelineItemProps> = ({
+	experience,
+	progress,
+	start,
+	end,
+}) => {
 	const { md } = useMedia()
-	const sectionRef = useRef<HTMLDivElement | null>(null)
-	const isInView = useInView(sectionRef, {
-		margin: '0px',
-		once: true,
-		amount: md ? 1 : 0.5,
-	})
-
-	const descriptionVariant = {
-		hidden: md
-			? { y: 0, x: -100, opacity: 0 }
-			: { y: -50, x: 0, opacity: 0 },
-		visible: { y: 0, x: 0, opacity: 1 },
-	}
+	const itemProgress = useTransform(progress, [start, end], [0, 1])
+	const opacity = useTransform(itemProgress, [0.45, 1], [0, 1])
+	const x = useTransform(opacity, [0, 1], [-100, 0])
+	const y = useTransform(opacity, [0, 1], [-50, 0])
 
 	return (
 		<div
-			ref={sectionRef}
 			className="flex flex-col md:flex-1 md:flex-row md:min-h-[165px]"
 		>
 			<CompanyIcon
 				icon={experience.icon}
-				isAnimated={isInView}
+				progress={itemProgress}
 			/>
 			<motion.div
-				variants={descriptionVariant}
-				initial="hidden"
-				animate={isInView ? 'visible' : 'hidden'}
-				transition={{ delay: 0.4, duration: 0.3 }}
+				style={{ opacity, x: md ? x : 0, y: md ? 0 : y }}
 				className="px-4 text-start text-sm md:pb-4"
 			>
 				<h3 className="font-bold">

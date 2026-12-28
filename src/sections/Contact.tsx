@@ -1,5 +1,5 @@
 // src/components/Contact.tsx
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { sendContactMessage } from '../api/sendContactMessage'
 import Blob from '../assets/blobs/blob6.svg?react'
 import EmailIcon from '../assets/icons/email.svg?react'
@@ -13,6 +13,8 @@ import useModal from '../hooks/useModal'
 const Contact = () => {
 	const { isOpen, openModal, closeModal } = useModal()
 	const [isSuccess, setIsSuccess] = useState(false)
+	const submitting = useRef(false)
+	const [isSubmitting, setIsSubmitting] = useState(false)
 	const [form, setForm] = useState({
 		name: '',
 		surname: '',
@@ -49,12 +51,19 @@ const Contact = () => {
 
 	const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault()
+		if (submitting.current || isOpen) return
+
+		submitting.current = true
+		setIsSubmitting(true)
 
 		try {
 			await sendContactMessage({ ...form })
 			handleEmailSend(true)
 		} catch {
 			handleEmailSend(false)
+		} finally {
+			submitting.current = false
+			setIsSubmitting(false)
 		}
 	}
 
@@ -155,7 +164,9 @@ const Contact = () => {
 						onChange={handleChange}
 					/>
 					<div className="flex items-center justify-center">
-						<Button type="submit">Send</Button>
+						<Button type="submit" disabled={isSubmitting}>
+							{isSubmitting ? 'Sending…' : 'Send'}
+						</Button>
 					</div>
 				</form>
 			</div>

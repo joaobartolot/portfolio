@@ -61,9 +61,9 @@ const FloatingInput: React.FC<FloatingInputProps> = ({
 			<label
 				htmlFor={id}
 				className={twMerge(
-					'bg-primary absolute start-1 z-10 origin-[0] transform rounded-full px-2 text-sm text-white/30 duration-300',
+					'bg-primary absolute start-1 z-10 origin-[0] transform rounded-full px-2 text-sm text-white/70 duration-300',
 					isFocused || value
-						? 'text-secondary top-1.5 -translate-y-4 scale-80 px-2'
+						? 'text-blue-400 top-1.5 -translate-y-4 scale-80 px-2'
 						: isTextarea
 							? 'top-3 peer-placeholder-shown:top-3'
 							: 'peer-placeholder-shown:top-1/2 peer-placeholder-shown:-translate-y-1/2'

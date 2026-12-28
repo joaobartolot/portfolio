@@ -43,7 +43,7 @@ const GameInstructions = ({
 					</div>
 					<div className="flex items-center justify-center">
 						<button
-							className="text-secondary hover:text-tertiary cursor-pointer hover:underline"
+							className="text-blue-300 hover:text-violet-300 cursor-pointer hover:underline"
 							onClick={handleHowTo}
 						>
 							How to play?

@@ -34,7 +34,7 @@ const ScrollToTopButton = () => {
 			variants={variants}
 			animate={position}
 			transition={{ duration: 0.2, ease: 'easeIn' }}
-			className="bg-secondary hover:bg-tertiary fixed right-5 bottom-5 z-50 cursor-pointer rounded-2xl p-2 md:hidden"
+			className="bg-blue-700 hover:bg-violet-700 fixed right-5 bottom-5 z-50 cursor-pointer rounded-2xl p-2 md:hidden"
 			onClick={() => window.scrollTo(0, 0)}
 		>
 			<img

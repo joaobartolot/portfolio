@@ -29,7 +29,7 @@ function isValidField(value: unknown, maxLength: number): value is string {
 }
 
 function escapeHtmlText(value: string): string {
-	return String(value)
+	return value
 		.replaceAll('&', '&amp;')
 		.replaceAll('<', '&lt;')
 		.replaceAll('>', '&gt;')
@@ -37,67 +37,50 @@ function escapeHtmlText(value: string): string {
 		.replaceAll("'", '&#39;');
 }
 
-function getContactEmailTemplate(
-	name: string,
-	surname: string,
-	email: string,
-	message: string
-): string {
-	return `
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <meta charset="UTF-8">
-        <style>
-          body { 
-            background: #EAEAEA; 
-            color: #121212; 
-            font-family: Arial, sans-serif; 
-            margin: 0; 
-            padding: 20px; 
-          }
-          .header { 
-            background-color: #3B82F6; 
-            padding: 10px; 
-            text-align: center; 
-            color: #EAEAEA; 
-          }
-          .content { 
-            padding: 20px; 
-          }
-          .footer { 
-            text-align: center; 
-            font-size: 12px; 
-            color: #A8A8A8; 
-            margin-top: 20px; 
-          }
-          .message-box { 
-            background: #8B5CF6; 
-            padding: 15px; 
-            border-radius: 5px; 
-            color: #EAEAEA; 
-            margin-top: 10px; 
-          }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <h1>New Contact Message</h1>
-        </div>
-        <div class="content">
-          <p><strong>Name:</strong> ${escapeHtmlText(name)} ${escapeHtmlText(surname)}</p>
-          <p><strong>Email:</strong> ${escapeHtmlText(email)}</p>
-          <p><strong>Message:</strong></p>
-          <div class="message-box">
-            <p>${escapeHtmlText(message)}</p>
-          </div>
-        </div>
-        <div class="footer">
-          <p>This message was sent from your contact form.</p>
-        </div>
-      </body>
-    </html>
-  `;
+function contactEmailHtml(sender: string, email: string, message: string): string {
+	const content = escapeHtmlText(message).replace(/\r\n?|\n/g, '<br>');
+	const words = sender.split(' ');
+	const initials = (words[0][0] + words[words.length - 1][0]).toUpperCase();
+	return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  </head>
+  <body style="margin:0;background:#f4f6fa;color:#202936;font-family:Arial,sans-serif">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td align="center" style="padding:32px 12px">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;text-align:left;background:#ffffff;border:1px solid #dfe5ee;border-radius:12px">
+            <tr>
+              <td style="padding:24px 28px;border-bottom:1px solid #e6eaf0">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td width="56" valign="top">
+                      <div style="width:42px;height:42px;line-height:42px;text-align:center;border-radius:50%;background:#e8efff;color:#1d4ed8;font-size:15px;font-weight:bold">${escapeHtmlText(initials)}</div>
+                    </td>
+                    <td style="overflow-wrap:anywhere">
+                      <strong style="font-size:18px;line-height:24px;color:#162238">${escapeHtmlText(sender)}</strong><br>
+                      <a href="mailto:${escapeHtmlText(encodeURIComponent(email))}" style="color:#2456b8;text-decoration:none;font-size:14px;line-height:22px">${escapeHtmlText(email)}</a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:28px;font-size:16px;line-height:26px;overflow-wrap:anywhere">${content}</td>
+            </tr>
+            <tr>
+              <td style="padding:16px 28px;border-top:1px solid #e6eaf0;color:#596579;font-size:13px;line-height:20px">
+                Sent via <a href="https://bartolot.dev/" style="color:#2456b8;text-decoration:none;font-weight:bold">bartolot.dev</a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
 }
 
 // Get credentials from environment variables
@@ -136,20 +119,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 		return res.status(400).json({ error: 'Invalid contact form' });
 	}
 
-	// Generate the HTML email content using the inline template
-	const htmlContent = getContactEmailTemplate(
-		name.trim(),
-		surname.trim(),
-		email.trim(),
-		message.trim()
-	);
+	const sender = `${name} ${surname}`.trim().replace(/\s+/g, ' ');
+	const replyTo = email.trim();
+	const content = message.trim();
 
 	try {
 		const result = await resendClient.emails.send({
 			from: RESEND_FROM_EMAIL ?? '',
 			to: RESEND_TO_EMAIL ?? '',
-			subject: 'New Contact Message',
-			html: htmlContent,
+			replyTo,
+			subject: `Message from ${sender} via bartolot.dev`,
+			text: `${content}\n\n-- \n${sender}\n${replyTo}`,
+			html: contactEmailHtml(sender, replyTo, content),
 		});
 
 		if (result.error || !result.data?.id) {

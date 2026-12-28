@@ -10,13 +10,13 @@ import useMedia from '../hooks/useMedia'
 const projects = [
 	{
 		name: 'MR. GULA',
-		image: '/mrgula.png',
+		image: '/mrgula.webp',
 		techStack: ['React', 'TailwindCSS', 'Sanity CMS'],
 		link: 'https://mr-gula.vercel.app/',
 	},
 	{
 		name: 'ERICK SKORM PORTFOLIO',
-		image: 'erick-skorm.png',
+		image: '/erick-skorm.webp',
 		techStack: ['React', 'TailwindCSS'],
 		link: 'https://erick-skorm.vercel.app/',
 	},
@@ -43,6 +43,7 @@ const Projects = () => {
 						<img
 							src="iphone.png"
 							alt=""
+							loading="lazy"
 							className="md:p-0 h-full w-full max-w-[200px] md:max-w-[250px] xl:max-w-[350px] object-cover animate-floating"
 						/>
 

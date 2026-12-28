@@ -15,6 +15,9 @@ const ProjectCard = ({ name, image, techStack, link }: ProjectCardProps) => {
 				<img
 					src={image}
 					alt={name}
+					loading="lazy"
+					width={640}
+					height={640}
 					className="w-96 aspect-square object-cover my-4"
 				/>
 			</a>

@@ -27,6 +27,9 @@ const Experience = () => {
 							<img
 								src="experience.webp"
 								alt=""
+								loading="lazy"
+								width={640}
+								height={427}
 								className="w-full h-full object-cover"
 							/>
 						</div>

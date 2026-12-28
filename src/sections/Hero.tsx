@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import Blob from '../assets/blobs/blob1.svg?react'
-import Game from '../components/Game'
 import GameInstructions from '../components/GameInstructions'
 import HeroTextEffect from '../components/HeroTextEffect'
 import ScrollIndicator from '../components/ScrollIndicator'
@@ -20,7 +19,11 @@ function supportsWebGL() {
 
 const Hero = () => {
 	const { md } = useMedia()
-	const [playing, setPlaying] = useState(false)
+	const [Game, setGame] = useState<
+		typeof import('../components/Game').default | null
+	>(null)
+	const [loading, setLoading] = useState(false)
+	const [loadFailed, setLoadFailed] = useState(false)
 	const [gameAvailable, setGameAvailable] = useState(false)
 	const [gameOver, setGameOver] = useState(false)
 	const [score, setScore] = useState(0)
@@ -33,29 +36,50 @@ const Hero = () => {
 			return
 		}
 
-		setPlaying(true)
+		setLoading(true)
+		setLoadFailed(false)
 		setGameOver(false)
 		setScore(0)
 	}
 
+	useEffect(() => {
+		if (!loading || !md) return
+
+		let cancelled = false
+		import('../components/Game')
+			.then(({ default: Game }) => {
+				if (!cancelled) setGame(() => Game)
+			})
+			.catch(() => {
+				if (!cancelled) setLoadFailed(true)
+			})
+			.finally(() => {
+				if (!cancelled) setLoading(false)
+			})
+
+		return () => {
+			cancelled = true
+		}
+	}, [loading, md])
+
 	const handlePlayerDeath = () => {
 		// When the player dies, unmount the Canvas.
-		setPlaying(false)
+		setGame(null)
 		setGameOver(true)
 	}
 
 	const handleExit = () => {
 		restoreStartFocus.current = true
-		setPlaying(false)
+		setGame(null)
 		setGameOver(false)
 	}
 
 	useEffect(() => {
-		if (!playing && restoreStartFocus.current) {
+		if (!Game && restoreStartFocus.current) {
 			startButton.current?.focus()
 			restoreStartFocus.current = false
 		}
-	}, [playing])
+	}, [Game])
 
 	const handleScoreChange = (newScore: number) => {
 		setScore(newScore)
@@ -63,7 +87,10 @@ const Hero = () => {
 
 	useEffect(() => {
 		setGameAvailable(md && supportsWebGL())
-		if (!md) setPlaying(false)
+		if (!md) {
+			setLoading(false)
+			setGame(null)
+		}
 	}, [md])
 
 	return (
@@ -87,8 +114,10 @@ const Hero = () => {
 				</div>
 				{gameAvailable && (
 					<div className="hidden aspect-square w-64 touch-auto overflow-visible md:ml-4 md:block md:w-1/2 md:pb-12">
-						{!playing && (
+						{!Game && (
 							<GameInstructions
+								loading={loading}
+								loadFailed={loadFailed}
 								startButton={startButton}
 								gameOver={gameOver}
 								score={score}
@@ -100,7 +129,7 @@ const Hero = () => {
 					</div>
 				)}
 			</div>
-			{playing && (
+			{Game && (
 				<Game
 					onExit={handleExit}
 					onScoreChange={handleScoreChange}

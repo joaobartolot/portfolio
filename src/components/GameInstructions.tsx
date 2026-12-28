@@ -2,6 +2,8 @@ import type { Ref } from 'react'
 import Button from './Button'
 
 interface GameInstructionsProps {
+	loading: boolean
+	loadFailed: boolean
 	startButton: Ref<HTMLButtonElement>
 	gameOver: boolean
 	score: number
@@ -11,6 +13,8 @@ interface GameInstructionsProps {
 }
 
 const GameInstructions = ({
+	loading,
+	loadFailed,
 	startButton,
 	gameOver = false,
 	score = 0,
@@ -106,10 +110,19 @@ const GameInstructions = ({
 							all 3 times.
 						</div>
 					</div>
-					<div className="flex justify-center">
-						<Button ref={startButton} onClick={handleStart}>
-							Play Now
+					<div className="flex flex-col items-center gap-2">
+						<Button
+							ref={startButton}
+							disabled={loading}
+							onClick={handleStart}
+						>
+							{loading ? 'Loading game…' : 'Play Now'}
 						</Button>
+						{loadFailed && (
+							<p role="alert">
+								Couldn’t load the game. Please try again.
+							</p>
+						)}
 					</div>
 				</div>
 			)}

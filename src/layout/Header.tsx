@@ -7,6 +7,8 @@ const Header = () => {
 	const [isOpen, setIsOpen] = useState(false);
 	const [frostHeader, setFrostHeader] = useState(false);
 	const headerRef = useRef<HTMLElement>(null);
+	const menuButton = useRef<HTMLButtonElement>(null);
+	const firstMenuLink = useRef<HTMLAnchorElement>(null);
 	const [offset, setOffset] = useState(60);
 	const [hideFast, setHideFast] = useState(false);
 
@@ -42,6 +44,17 @@ const Header = () => {
 	useEffect(() => {
 		if (!isOpen) return;
 
+		firstMenuLink.current?.focus({ preventScroll: true });
+
+		const handleEscape = (event: KeyboardEvent) => {
+			if (event.key !== 'Escape') return;
+
+			setIsOpen(false);
+			if (headerRef.current?.contains(document.activeElement)) {
+				menuButton.current?.focus({ preventScroll: true });
+			}
+		};
+
 		const handleClickOutside = (event: MouseEvent) => {
 			if (
 				headerRef.current &&
@@ -52,8 +65,10 @@ const Header = () => {
 		};
 
 		document.addEventListener('mousedown', handleClickOutside);
+		document.addEventListener('keydown', handleEscape);
 		return () => {
 			document.removeEventListener('mousedown', handleClickOutside);
+			document.removeEventListener('keydown', handleEscape);
 		};
 	}, [isOpen]);
 
@@ -91,6 +106,10 @@ const Header = () => {
 		sectionId: string
 	) => {
 		event.preventDefault(); // Prevent default anchor link behavior
+		if (isOpen) {
+			setIsOpen(false);
+			menuButton.current?.focus({ preventScroll: true });
+		}
 		scrollToElement(sectionId);
 	};
 
@@ -116,6 +135,11 @@ const Header = () => {
 					<img src="logo.svg" alt="Logo" className="w-36" />
 				</div>
 				<button
+					ref={menuButton}
+					type="button"
+					aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+					aria-expanded={isOpen}
+					aria-controls="mobile-navigation"
 					className="z-50 flex h-6 w-8 flex-col justify-around md:hidden"
 					onClick={() => setIsOpen(!isOpen)}
 				>
@@ -175,6 +199,8 @@ const Header = () => {
 				</nav>
 			</div>
 			<motion.nav
+				id="mobile-navigation"
+				inert={!isOpen}
 				initial={{ x: '-100%' }} // Start completely off-screen to the left
 				animate={{ x: isOpen ? 0 : '-100%' }} // Slide in to `left-0`
 				exit={{ x: '-100%' }} // Slide out when closed
@@ -188,7 +214,11 @@ const Header = () => {
 					'z-40 flex flex-col items-start space-y-6 py-24 pl-4 pr-24 rounded-br-[30px]'
 				)}
 			>
-				<a href="#about" onClick={e => handleAnchorClick(e, 'about')}>
+				<a
+					ref={firstMenuLink}
+					href="#about"
+					onClick={e => handleAnchorClick(e, 'about')}
+				>
 					About
 				</a>
 				<a
